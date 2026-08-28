@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>星际猎手：苍穹之战</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="gameWrap">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <!-- UI 层 -->
+    <div class="ui-layer">
+      <!-- 主菜单 -->
+      <div id="mainMenu" class="panel center">
+        <div class="title">星际猎手</div>
+        <div class="subtitle">苍 穹 之 战</div>
+        <div class="credit-line" id="menuCredits">积分：0</div>
+        <button class="btn primary" onclick="GameUI.start()">开始游戏</button>
+        <button class="btn" onclick="GameUI.openShop()">商店 · 强化</button>
+        <button class="btn" onclick="GameUI.openMedals()">勋章殿堂</button>
+        <button class="btn" onclick="GameUI.leaderboard()">排行榜</button>
+        <button class="btn" onclick="GameUI.settings()">设置</button>
+        <div class="hint" id="menuHint">方向键 / WASD 移动 · 鼠标或触屏拖动 · 1/2/3 释放技能 · P 暂停</div>
+      </div>
+
+      <!-- 模式选择 -->
+      <div id="modeSelect" class="panel center hidden">
+        <h2 class="panel-title">选择模式</h2>
+        <div id="modeCards" class="cards"></div>
+        <button class="btn" onclick="GameUI.backToMenu()">返回</button>
+      </div>
+
+      <!-- 难度选择 -->
+      <div id="difficultySelect" class="panel center hidden">
+        <h2 class="panel-title">选择难度</h2>
+        <div id="diffCards" class="cards"></div>
+        <button class="btn" onclick="GameUI.backMode()">返回</button>
+      </div>
+
+      <!-- 战机选择 -->
+      <div id="planeSelect" class="panel center hidden">
+        <h2 class="panel-title">选择战机</h2>
+        <div id="planeCards" class="cards"></div>
+        <div class="panel-note">部分战机需通过关卡数量 / 积分解锁</div>
+        <button class="btn" onclick="GameUI.backDiff()">返回</button>
+      </div>
+
+      <!-- 武器选择 -->
+      <div id="weaponSelect" class="panel center hidden">
+        <h2 class="panel-title">选择武器</h2>
+        <div id="weaponCards" class="cards"></div>
+        <div class="panel-note">更多武器可用积分解锁</div>
+        <button class="btn" onclick="GameUI.backPlane()">返回</button>
+      </div>
+
+      <!-- 商店 -->
+      <div id="shopPanel" class="panel center hidden">
+        <h2 class="panel-title">商 店</h2>
+        <div class="credit-line" id="shopCredits">积分：0</div>
+        <div id="shopList" class="shop-grid"></div>
+        <button class="btn" onclick="GameUI.backToMenu()">返回</button>
+      </div>
+
+      <!-- 勋章 -->
+      <div id="medalPanel" class="panel center hidden">
+        <h2 class="panel-title">勋 章 殿 堂</h2>
+        <div id="medalList" class="medal-grid"></div>
+        <button class="btn" onclick="GameUI.backToMenu()">返回</button>
+      </div>
+
+      <!-- 在线PK -->
+      <div id="onlinePanel" class="panel center hidden">
+        <h2 class="panel-title">在 线 PK</h2>
+        <div id="onlineTabs" class="online-tabs">
+          <button class="btn small" id="tabCreate" onclick="GameUI.onlineTab('create')">创建房间</button>
+          <button class="btn small" id="tabJoin" onclick="GameUI.onlineTab('join')">加入房间</button>
+        </div>
+        <!-- 创建 -->
+        <div id="onlineCreate" class="online-box">
+          <button class="btn primary" onclick="GameUI.createMatch()">生成邀请码</button>
+          <div id="inviteCode" class="invite-code hidden"></div>
+          <div class="hint hidden" id="onlineWait">等待好友加入……</div>
+        </div>
+        <!-- 加入 -->
+        <div id="onlineJoin" class="online-box hidden">
+          <input id="joinCodeInput" class="text-input" maxlength="6" placeholder="输入好友邀请码（6位）">
+          <input id="joinNameInput" class="text-input" maxlength="8" placeholder="你的昵称（可选）">
+          <button class="btn primary" onclick="GameUI.joinMatch()">加入对战</button>
+          <div class="hint" id="onlineMsg"></div>
+        </div>
+        <button class="btn" onclick="GameUI.backToMenu()">返回</button>
+      </div>
+
+      <!-- 设置 -->
+      <div id="settingsPanel" class="panel center hidden">
+        <h2 class="panel-title">设 置</h2>
+        <button class="btn" id="btnMute">声音：开</button>
+        <button class="btn" id="btnControlMode">操作：自动</button>
+        <input id="serverInput" class="text-input" placeholder="在线PK服务器地址 ws://ip:端口（留空=本机双页）">
+        <button class="btn small" onclick="GameUI.saveServer()">保存服务器</button>
+        <button class="btn danger" onclick="GameUI.resetSave()">重置存档</button>
+        <button class="btn" onclick="GameUI.backToMenu()">返回</button>
+      </div>
+
+      <!-- 排行榜 -->
+      <div id="leaderboardPanel" class="panel center hidden">
+        <h2 class="panel-title">排行榜</h2>
+        <ol id="scoreList"></ol>
+        <button class="btn" onclick="GameUI.backToMenu()">返回</button>
+      </div>
+
+      <!-- 暂停 -->
+      <div id="pauseMenu" class="panel center hidden">
+        <h2 class="panel-title">暂 停</h2>
+        <button class="btn primary" onclick="GameUI.resume()">继续游戏</button>
+        <button class="btn" onclick="GameUI.restart()">重新开始</button>
+        <button class="btn" onclick="GameUI.toMenu()">返回主菜单</button>
+      </div>
+
+      <!-- 游戏结束 -->
+      <div id="gameOverPanel" class="panel center hidden">
+        <h2 class="panel-title lose" id="goTitle">任 务 失 败</h2>
+        <div class="stat">得分：<span id="goScore"></span></div>
+        <div class="stat">最高分：<span id="goBest"></span></div>
+        <div class="stat">波次：<span id="goWave"></span></div>
+        <div class="stat">连杀最高：<span id="goCombo"></span></div>
+        <div class="stat">获得积分：<span id="goCredits" class="gold"></span></div>
+        <div id="goMedals" class="new-medals"></div>
+        <button class="btn primary" onclick="GameUI.restart()">重新开始</button>
+        <button class="btn" onclick="GameUI.toMenu()">返回主菜单</button>
+      </div>
+
+      <!-- 胜利 -->
+      <div id="victoryPanel" class="panel center hidden">
+        <h2 class="panel-title win">任 务 完 成 ！</h2>
+        <div class="stat">最终得分：<span id="vicScore"></span></div>
+        <div class="stat">最高分：<span id="vicBest"></span></div>
+        <div class="stat">波次：<span id="vicWave"></span></div>
+        <div class="stat">连杀最高：<span id="vicCombo"></span></div>
+        <div class="stat">获得积分：<span id="vicCredits" class="gold"></span></div>
+        <div id="vicMedals" class="new-medals"></div>
+        <button class="btn primary" onclick="GameUI.restart()">再来一局</button>
+        <button class="btn" onclick="GameUI.toMenu()">返回主菜单</button>
+      </div>
+
+      <!-- PK 结果 -->
+      <div id="duelResultPanel" class="panel center hidden">
+        <h2 class="panel-title" id="duelTitle">PK 结 束</h2>
+        <div class="stat">你的得分：<span id="duelScore"></span></div>
+        <div class="stat">对方得分：<span id="duelOpp"></span></div>
+        <div class="stat">你最高连杀：<span id="duelCombo"></span></div>
+        <div class="stat">获得积分：<span id="duelCredits" class="gold"></span></div>
+        <div id="duelMedals" class="new-medals"></div>
+        <button class="btn primary" onclick="GameUI.toMenu()">返回主菜单</button>
+      </div>
+
+      <!-- 波次升级 -->
+      <div id="upgradePanel" class="panel center hidden">
+        <h2 class="panel-title">选择强化</h2>
+        <div id="upgradeCards" class="cards"></div>
+      </div>
+    </div>
+
+    <!-- 游戏内按钮（电脑端） -->
+    <div id="hudButtons" class="hidden">
+      <button id="btnSkill1" class="skill-btn">必杀（1）</button>
+      <button id="btnSkill2" class="skill-btn">护盾（2）</button>
+      <button id="btnSkill3" class="skill-btn">僚机（3）</button>
+      <button id="btnSurrender" class="skill-btn warn">投降</button>
+      <button id="btnPause" class="skill-btn">暂停</button>
+    </div>
+
+    <!-- 触屏控制（手机端） -->
+    <div id="touchControls" class="hidden">
+      <div id="joy" class="joy">
+        <div id="joyBase" class="joy-base"></div>
+        <div id="joyKnob" class="joy-knob"></div>
+      </div>
+      <div class="touch-btns">
+        <button id="tSkill1" class="t-btn t-skill" data-skill="0">必杀</button>
+        <button id="tSkill2" class="t-btn t-skill" data-skill="1">护盾</button>
+        <button id="tSkill3" class="t-btn t-skill" data-skill="2">僚机</button>
+        <button id="tSurrender" class="t-btn t-warn">投降</button>
+        <button id="tPause" class="t-btn t-warn">暂停</button>
+      </div>
+    </div>
+
+    <!-- 成就提示 -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/config.js"></script>
+<script src="js/bullet.js"></script>
+<script src="js/player.js"></script>
+<script src="js/enemy.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/powerup.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
