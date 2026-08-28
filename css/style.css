@@ -1,0 +1,399 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #03030d;
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  color: #dfe9ff;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#gameWrap {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  transform-origin: center;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: 6px;
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.15), inset 0 0 30px rgba(0, 229, 255, 0.05);
+  overflow: hidden;
+}
+
+canvas#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #050518;
+  touch-action: none;
+}
+
+.ui-layer { position: absolute; inset: 0; pointer-events: none; }
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(5, 5, 20, 0.72);
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+
+.hidden { display: none !important; }
+
+.title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 54px;
+  letter-spacing: 8px;
+  color: #fff;
+  text-shadow: 0 0 18px #00e5ff, 0 0 40px #00e5ff, 0 0 70px #ff2d95;
+}
+
+.subtitle {
+  font-size: 18px;
+  letter-spacing: 10px;
+  color: #8ef0ff;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px #00e5ff;
+}
+
+.panel-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 26px;
+  letter-spacing: 4px;
+  color: #fff;
+  text-shadow: 0 0 12px #00e5ff;
+  margin-bottom: 8px;
+}
+
+.panel-title.win { color: #7dffb0; text-shadow: 0 0 12px #00ff88; }
+.panel-title.lose { color: #ff5c8a; text-shadow: 0 0 12px #ff2d95; }
+
+.btn {
+  min-width: 220px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #cfe9ff;
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.btn:hover {
+  background: rgba(0, 229, 255, 0.18);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+  color: #fff;
+}
+
+.btn.primary { border-color: #ff2d95; color: #ffdfe6; background: rgba(255, 45, 149, 0.1); }
+.btn.primary:hover { background: rgba(255, 45, 149, 0.25); box-shadow: 0 0 16px rgba(255, 45, 149, 0.5); }
+.btn.danger { border-color: #ff5c5c; }
+.btn.danger:hover { background: rgba(255, 92, 92, 0.2); box-shadow: 0 0 16px rgba(255, 92, 92, 0.4); }
+
+.hint { font-size: 13px; color: rgba(223, 233, 255, 0.55); letter-spacing: 1px; margin-top: 12px; }
+
+.cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+.card {
+  width: 200px;
+  padding: 18px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.15s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--c, #00e5ff);
+  box-shadow: 0 0 20px var(--c, #00e5ff);
+}
+
+.card-title { font-family: 'Orbitron', sans-serif; font-size: 18px; color: var(--c, #00e5ff); margin-bottom: 6px; }
+.card-sub { font-size: 13px; color: rgba(255, 255, 255, 0.7); margin-bottom: 10px; }
+.card-stats { font-size: 13px; color: #cfe9ff; line-height: 1.6; }
+
+.stat { font-size: 18px; color: #dfe9ff; }
+.stat span { font-family: 'Orbitron', sans-serif; color: #fff; }
+
+#scoreList { list-style: none; width: 300px; }
+#scoreList li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+  font-size: 15px;
+}
+#scoreList .empty { color: rgba(255, 255, 255, 0.5); justify-content: center; }
+
+#hudButtons {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.skill-btn {
+  width: 88px;
+  padding: 9px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #cfe9ff;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  transition: all 0.15s;
+}
+
+.skill-btn.ready {
+  background: rgba(255, 215, 0, 0.12);
+  border-color: rgba(255, 215, 0, 0.6);
+  color: #ffe9a8;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.25);
+}
+
+.skill-btn.warn { border-color: rgba(255, 92, 92, 0.5); color: #ffb0b0; background: rgba(255, 92, 92, 0.08); }
+.skill-btn.warn:hover { background: rgba(255, 92, 92, 0.2); box-shadow: 0 0 12px rgba(255, 92, 92, 0.4); }
+
+.toast {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  font-size: 15px;
+  color: #fff;
+  background: rgba(10, 10, 40, 0.85);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 8px;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.3);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 6;
+}
+
+/* ---------- 新增面板组件 ---------- */
+.credit-line {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  margin: 4px 0 8px;
+}
+.gold { color: #ffd700; }
+.panel-note { font-size: 13px; color: rgba(223, 233, 255, 0.6); margin-top: 6px; }
+
+.btn.small { min-width: 110px; padding: 8px 14px; font-size: 14px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 商店 */
+.shop-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  max-width: 720px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 6px;
+}
+.shop-card {
+  width: 210px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  text-align: center;
+}
+.shop-card .shop-lv { font-size: 12px; color: #ffd700; margin: 4px 0; }
+.shop-card.maxed { opacity: 0.55; border-color: rgba(255,255,255,0.15); }
+.shop-card .buy-btn {
+  margin-top: 8px;
+  padding: 6px 16px;
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 6px;
+  background: rgba(255, 215, 0, 0.1);
+  color: #ffe9a8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shop-card .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 勋章 */
+.medal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  max-width: 860px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 6px;
+}
+.medal-card {
+  width: 190px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.15s;
+}
+.medal-card .medal-icon {
+  width: 44px; height: 44px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.25), rgba(255, 215, 0, 0.05));
+  border: 2px solid #ffd700;
+  color: #ffd700;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.3);
+}
+.medal-card .medal-name { font-family: 'Orbitron', sans-serif; font-size: 14px; color: #ffd700; margin-bottom: 4px; }
+.medal-card .medal-desc { font-size: 12px; color: rgba(223, 233, 255, 0.75); line-height: 1.4; }
+.medal-card.locked { opacity: 0.45; }
+.medal-card.locked .medal-icon { border-color: rgba(255,255,255,0.25); color: #8a93a8; background: rgba(255,255,255,0.04); box-shadow: none; }
+.medal-card.locked .medal-name { color: #8a93a8; }
+.medal-card:hover { border-color: #ffd700; box-shadow: 0 0 14px rgba(255, 215, 0, 0.2); }
+
+.new-medals { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.new-medals .medal-new {
+  font-size: 13px; color: #ffd700;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 6px; padding: 4px 12px;
+}
+
+/* 在线PK */
+.online-tabs { display: flex; gap: 10px; margin-bottom: 10px; }
+.online-box { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 120px; }
+.text-input {
+  width: 260px;
+  padding: 10px 14px;
+  font-size: 15px;
+  text-align: center;
+  color: #dfe9ff;
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 8px;
+  outline: none;
+  letter-spacing: 2px;
+}
+.text-input:focus { border-color: #00e5ff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.35); }
+.invite-code {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 40px;
+  letter-spacing: 12px;
+  color: #fff;
+  background: rgba(255, 215, 0, 0.08);
+  border: 2px dashed rgba(255, 215, 0, 0.6);
+  border-radius: 12px;
+  padding: 12px 28px;
+  text-shadow: 0 0 16px #ffd700;
+}
+
+/* ---------- 触屏控制 ---------- */
+#touchControls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+.joy {
+  position: absolute;
+  left: 34px;
+  bottom: 40px;
+  width: 150px;
+  height: 150px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.joy-base {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.08);
+  box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.15);
+}
+.joy-knob {
+  position: absolute;
+  left: 63px;
+  top: 63px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 229, 255, 0.85);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+}
+.touch-btns {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+.t-btn {
+  width: 72px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 229, 255, 0.6);
+  background: rgba(0, 229, 255, 0.12);
+  color: #dffaff;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  touch-action: none;
+}
+.t-btn.t-skill.ready { border-color: rgba(255, 215, 0, 0.8); color: #ffe9a8; background: rgba(255, 215, 0, 0.15); box-shadow: 0 0 12px rgba(255, 215, 0, 0.3); }
+.t-btn.t-warn { border-color: rgba(255, 92, 92, 0.6); color: #ffb0b0; background: rgba(255, 92, 92, 0.1); }
+
+/* 电脑端（精细指针） */
+@media (pointer: fine) {
+  #touchControls { display: none !important; }
+}
+
+/* 触屏端（手机/平板） */
+@media (pointer: coarse) {
+  #hudButtons { display: none !important; }
+  .panel { padding: 12px; gap: 10px; overflow-y: auto; }
+  .title { font-size: 40px; letter-spacing: 6px; }
+  .btn { min-width: 180px; padding: 12px 18px; }
+  .card { width: 150px; padding: 12px; }
+  .cards { gap: 10px; }
+  .card-stats { font-size: 12px; }
+  .toast { font-size: 13px; max-width: 86vw; white-space: normal; }
+  .invite-code { font-size: 28px; letter-spacing: 8px; }
+  .text-input { width: 220px; }
+  .shop-card, .medal-card { width: 150px; }
+}
